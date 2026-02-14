@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLFFY Studio | Numb - Master Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        wolfGreen: '#1ed760',
+                        wolfBlack: '#050505',
+                        wolfDark: '#121212',
+                        wolfLight: '#181818',
+                        wolfBorder: 'rgba(46, 204, 113, 0.35)',
+                        wolfGlass: 'rgba(255, 255, 255, 0.04)'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Block global scroll to maintain software feel */
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Premium Glassmorphism */
+        .glass-card {
+            background: var(--tw-bg-wolfGlass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--tw-border-wolfBorder);
+        }
+
+        /* Navigation active state */
+        .nav-item.active {
+            color: #1ed760;
+            background: rgba(30, 215, 96, 0.1);
+            border-left: 4px solid #1ed760;
+        }
+
+        /* Section Management: Each view occupies 100% of the viewport */
+        .section-view {
+            display: none;
+            height: 100%;
+            width: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            animation: fadeInScale 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        .section-view.active { 
+            display: flex; 
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .btn-wolf {
+            background-color: #1ed760;
+            color: #000;
+            font-weight: 900;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-wolf:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(30, 215, 96, 0.4);
+        }
+        .btn-wolf:disabled {
+            background-color: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .input-box {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #333;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .input-box:focus { border-color: #1ed760; box-shadow: 0 0 15px rgba(30, 215, 96, 0.2); }
+
+        .timeline-glow { box-shadow: 0 0 20px rgba(30, 215, 96, 0.4); }
+
+        /* Scrollable internal container for long descriptions */
+        .scroll-container {
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-right: 10px;
+        }
+        .scroll-container::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-black flex flex-col p-6 gap-8 h-full flex-shrink-0 border-r border-gray-900 z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-wolfGreen rounded-full flex items-center justify-center text-black">
+                <i class="fa-solid fa-flask text-xl"></i>
+            </div>
+            <span class="font-bold text-2xl tracking-tighter font-['Montserrat']">WOLF<span class="text-wolfGreen">LABS</span></span>
+        </div>
+
+        <nav class="flex flex-col gap-1">
+            <button onclick="showStep(0)" id="nav-0" class="nav-item active flex items-center gap-4 p-3 rounded font-bold text-gray-400 hover:text-white transition-all text-left">
+                <i class="fa-solid fa-play w-5"></i> Session Intro
+            </button>
+            <button onclick="showStep(1)" id="nav-1" class="nav-item flex items-center gap-4 p-3 rounded font-bold text-gray-400 hover:text-white transition-all text-left">
+                <i class="fa-solid fa-brain w-5"></i> Master Class
+            </button>
+            <button onclick="showStep(2)" id="nav-2" class="nav-item flex items-center gap-4 p-3 rounded font-bold text-gray-400 hover:text-white transition-all text-left">
+                <i class="fa-solid fa-list-ol w-5"></i> Verb Vault
+            </button>
+            <button onclick="showStep(3)" id="nav-3" class="nav-item flex items-center gap-4 p-3 rounded font-bold text-gray-400 hover:text-white transition-all text-left">
+                <i class="fa-solid fa-bolt w-5 text-wolfGreen"></i> Drill Arena
+            </button>
+            <button onclick="showStep(4)" id="nav-4" class="nav-item flex items-center gap-4 p-3 rounded font-bold text-gray-400 hover:text-white transition-all text-left">
+                <i class="fa-solid fa-microphone-lines w-5"></i> Speaking Mode
+            </button>
+        </nav>
+
+        <div class="mt-auto pt-6 border-t border-gray-900">
+            <div class="text-[10px] uppercase font-black tracking-widest text-gray-500 mb-2 text-center">Neural Integration</div>
+            <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                <div id="global-progress" class="h-full bg-wolfGreen w-[10%] transition-all duration-700"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN INTERFACE -->
+    <main class="flex-1 bg-wolfBlack m-2 relative shadow-2xl flex flex-col overflow-hidden rounded-xl border border-white/5">
+        
+        <!-- HEADER -->
+        <header class="p-6 flex justify-between items-center bg-wolfBlack/90 backdrop-blur-md border-b border-white/5 z-40">
+            <div class="flex items-center gap-6">
+                <h2 id="step-title" class="font-display font-black text-xl uppercase tracking-widest text-gray-300">Initializing Lab</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleTrans()" class="px-4 py-2 border border-gray-800 rounded-full text-[10px] font-black uppercase tracking-widest hover:border-wolfGreen transition-all">
+                    Translation: <span id="trans-indicator" class="text-gray-500">OFF</span>
+                </button>
+                <div class="h-6 w-[1px] bg-gray-800"></div>
+                <div class="text-xs font-mono text-gray-400 font-bold tracking-tighter">LP • NUMB • MASTER LAB</div>
+            </div>
+        </header>
+
+        <!-- CONTENT VIEWPORT -->
+        <div class="flex-1 relative overflow-hidden">
+            
+            <!-- SECTION 0: INTRO -->
+            <section id="view-0" class="section-view active text-center">
+                <div class="max-w-4xl">
+                    <h3 class="text-wolfGreen font-black text-xs uppercase tracking-[0.4em] mb-4">Training Module</h3>
+                    <h1 class="text-7xl font-display font-black mb-6 leading-tight">BREAKING THE CYCLE</h1>
+                    <p class="text-xl text-gray-400 mb-12">In this specialized session, we master the <strong>Present Perfect</strong>. It is the bridge between who you were and who you have become.</p>
+                    
+                    <div class="glass-card p-10 rounded-[2.5rem] mb-12 w-full">
+                        <h4 class="text-gray-500 font-black uppercase text-[10px] mb-4 tracking-widest">Atmosphere Warm-up</h4>
+                        <p class="text-3xl font-bold italic text-white leading-snug">"Have you ever felt like you were becoming someone else just to please others?"</p>
+                    </div>
+
+                    <button onclick="showStep(1)" class="btn-wolf px-20 py-6 rounded-full text-xl shadow-2xl">Initialize Master Class</button>
+                </div>
+            </section>
+
+            <!-- SECTION 1: MASTER EXPLANATION -->
+            <section id="view-1" class="section-view">
+                <div class="max-w-5xl w-full">
+                    <h2 class="text-4xl font-display font-black mb-8 uppercase tracking-tight">The <span class="text-wolfGreen">Bridge</span> Concept</h2>
+                    
+                    <div class="glass-card p-12 rounded-[2.5rem] mb-10 relative overflow-hidden">
+                        <div class="flex items-center justify-between px-10 mb-16 relative">
+                            <div class="absolute top-1/2 left-10 right-10 h-[2px] bg-gray-800 -translate-y-1/2"></div>
+                            <div class="absolute top-1/2 left-10 h-[2px] bg-wolfGreen -translate-y-1/2 w-full timeline-glow"></div>
+                            <div class="relative z-10 flex flex-col items-center">
+                                <div class="w-4 h-4 bg-gray-600 rounded-full border-4 border-wolfBlack mb-3"></div>
+                                <span class="text-[10px] font-black uppercase text-gray-500 tracking-widest">Past Event</span>
+                            </div>
+                            <div class="relative z-10 flex flex-col items-center">
+                                <div class="w-10 h-10 bg-wolfGreen rounded-full border-4 border-wolfBlack mb-3 shadow-[0_0_20px_rgba(30,215,96,0.6)]"></div>
+                                <span class="text-[10px] font-black uppercase text-wolfGreen tracking-widest">Present Status</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 text-left">
+                            <div class="space-y-6">
+                                <div class="bg-black/50 p-6 rounded-2xl border-l-4 border-wolfGreen">
+                                    <h4 class="font-black text-xs text-wolfGreen uppercase mb-3">Usage Strategy</h4>
+                                    <p class="text-lg text-gray-200 leading-relaxed">Chester doesn't say "I became numb" (finished past). He says <strong>"I have become"</strong> because the process started in the past and the result is <strong>TRUE NOW</strong>.</p>
+                                    <p class="text-xs text-gray-500 mt-2 italic translation hidden">Ações passadas que têm um impacto direto no seu estado atual.</p>
+                                </div>
+                                <div class="bg-black/50 p-6 rounded-2xl border-l-4 border-yellow-500">
+                                    <h4 class="font-black text-xs text-yellow-500 uppercase mb-3">Core Structure</h4>
+                                    <p class="text-4xl font-display font-black text-white">HAVE / HAS + <span class="text-gray-400 italic">V3</span></p>
+                                    <p class="text-xs text-gray-500 mt-2 uppercase font-black">V3 = Past Participle</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-4">
+                                <div class="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-wolfGreen text-black flex items-center justify-center font-black text-lg">✔</div>
+                                    <span class="text-sm font-bold"><strong>I have changed</strong> my mind.</span>
+                                </div>
+                                <div class="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center gap-4 opacity-70">
+                                    <div class="w-10 h-10 rounded-full bg-red-500 text-white flex items-center justify-center font-black text-lg">✘</div>
+                                    <span class="text-sm font-bold"><strong>She hasn't felt</strong> the pressure.</span>
+                                </div>
+                                <div class="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center font-black text-lg">?</div>
+                                    <span class="text-sm font-bold"><strong>Have you ever</strong> felt lost?</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center">
+                        <button onclick="showStep(2)" class="btn-wolf px-16 py-5 rounded-full">Open Verb Vault</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: VERB VAULT -->
+            <section id="view-2" class="section-view">
+                <div class="max-w-5xl w-full text-center">
+                    <h2 class="text-4xl font-display font-black mb-10 uppercase tracking-tighter">Irregular <span class="text-wolfGreen">Verb Vault</span></h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-16" id="verb-grid">
+                        <!-- JS Content -->
+                    </div>
+
+                    <div class="glass-card p-10 rounded-[3rem] max-w-2xl mx-auto border-wolfGreen/20">
+                        <h4 class="text-wolfGreen uppercase font-black tracking-widest text-[10px] mb-8">Manual Sync (Infinitive to V3)</h4>
+                        <div class="text-6xl font-display font-black mb-8" id="v-target">WRITE</div>
+                        <div class="flex gap-4">
+                            <input type="text" id="v-input" class="w-full input-box p-6 rounded-2xl text-center text-3xl font-black uppercase tracking-widest" placeholder="..." autocomplete="off">
+                            <button onclick="checkV()" class="bg-wolfGreen text-black p-6 rounded-2xl w-24 text-2xl"><i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                        <p id="v-msg" class="mt-6 font-bold text-xl h-8"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: SENTENCE TRAINING -->
+            <section id="view-3" class="section-view">
+                <div class="max-w-4xl w-full">
+                    <h2 class="text-4xl font-display font-black mb-10 uppercase text-center">Sentence Integration</h2>
+                    <div class="glass-card p-12 rounded-[3rem] text-center shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-wolfGreen to-transparent"></div>
+                        <p id="s-prompt" class="text-4xl font-bold mb-12 text-gray-300">"I (become) so numb."</p>
+                        
+                        <div class="max-w-xl mx-auto space-y-6 text-center">
+                            <input type="text" id="s-input" class="w-full input-box p-6 rounded-2xl text-center text-2xl font-bold focus:border-wolfGreen transition-all" placeholder="Construct full sentence..." autocomplete="off">
+                            <button onclick="checkS()" id="s-btn" class="btn-wolf w-full py-5 rounded-2xl">Validate Pattern</button>
+                            <p id="s-msg" class="mt-6 text-xl font-bold min-h-[40px]"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: DRILL ARENA -->
+            <section id="view-4" class="section-view">
+                <div class="max-w-4xl w-full text-center">
+                    <div class="w-20 h-20 rounded-full border-2 border-wolfGreen flex items-center justify-center mb-8 mx-auto">
+                        <i class="fa-solid fa-bolt text-3xl text-wolfGreen"></i>
+                    </div>
+                    <h2 class="text-5xl font-display font-black mb-12 uppercase">Vocal Drill Arena</h2>
+                    
+                    <div class="glass-card p-16 rounded-[4rem] border-2 border-wolfGreen/40 shadow-2xl relative">
+                        <div id="drill-counter-ui" class="absolute -top-6 left-1/2 -translate-x-1/2 bg-wolfGreen text-black px-8 py-2 rounded-full font-black text-xs uppercase tracking-widest">Logic Task 1</div>
+                        <h3 id="drill-prompt" class="text-5xl font-black mb-8 leading-tight">HAVE YOU EVER felt lost?</h3>
+                        <p class="text-gray-500 font-bold uppercase text-[10px] tracking-[0.3em]">Respond Immediately Out Loud</p>
+                    </div>
+                    
+                    <div class="mt-12 flex justify-center">
+                        <button onclick="nextDrill()" class="btn-wolf px-20 py-6 rounded-full text-xl shadow-2xl flex items-center gap-4">
+                            Next Prompt <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: STUDIO MODE -->
+            <section id="view-5" class="section-view">
+                <div class="max-w-5xl w-full text-center">
+                    <h2 class="text-4xl font-display font-black mb-12 uppercase tracking-tight">Studio Mode: <span class="text-gray-600">Reflection</span></h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                        <div class="glass-card p-10 rounded-3xl hover:border-wolfGreen transition-all group">
+                            <i class="fa-solid fa-user-gear text-3xl text-wolfGreen mb-6"></i>
+                            <h4 class="text-2xl font-bold mb-4 italic">"All I want to do..."</h4>
+                            <div class="bg-black/60 p-6 rounded-2xl border-l-4 border-wolfGreen text-left">
+                                <p class="font-bold text-white text-lg">"One thing I have changed about my personality recently is..."</p>
+                            </div>
+                        </div>
+                        <div class="glass-card p-10 rounded-3xl hover:border-red-500 transition-all group">
+                            <i class="fa-solid fa-weight-hanging text-3xl text-red-500 mb-6"></i>
+                            <h4 class="text-2xl font-bold mb-4 italic">"The pressure..."</h4>
+                            <div class="bg-black/60 p-6 rounded-2xl border-l-4 border-red-500 text-left">
+                                <p class="font-bold text-white text-lg">"I have never felt more pressure than when..."</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full glass-card p-10 rounded-[3rem] text-center mb-10">
+                         <p class="text-3xl font-black italic tracking-tighter text-white">"What have you learned about your own identity today?"</p>
+                    </div>
+                    
+                    <button onclick="showStep(6)" class="btn-wolf px-20 py-6 rounded-full text-xl">Finish Session</button>
+                </div>
+            </section>
+
+            <!-- SECTION 6: SUCCESS -->
+            <section id="view-6" class="section-view text-center">
+                 <div class="w-32 h-32 bg-wolfGreen rounded-full flex items-center justify-center text-black text-6xl mb-10 shadow-[0_0_80px_rgba(30,215,96,0.3)]">
+                    <i class="fa-solid fa-check-double"></i>
+                 </div>
+                 <h1 class="text-6xl font-display font-black mb-6">WOLFFY SESSION COMPLETE</h1>
+                 <p class="text-2xl text-gray-500 mb-12 max-w-xl mx-auto italic">Grammar mastered. Emotion synchronized. Experience integrated.</p>
+                 <button onclick="location.reload()" class="px-12 py-5 bg-white/10 rounded-full font-black uppercase text-[10px] tracking-[0.3em] hover:bg-white/20 transition-all border border-white/5">Reboot Lab</button>
+            </section>
+
+        </div>
+
+        <!-- FOOTER PLAYER -->
+        <footer class="h-24 bg-wolfBlack border-t border-gray-900 flex items-center px-10 gap-12 z-50 flex-shrink-0">
+            <div class="w-1/3 flex items-center gap-5">
+                <div class="w-12 h-12 bg-gradient-to-br from-green-900 to-black rounded-lg shadow-2xl flex items-center justify-center border border-white/5">
+                    <i class="fa-solid fa-headphones text-wolfGreen text-xl"></i>
+                </div>
+                <div>
+                    <div class="text-sm font-black text-white">Numb (Master Lab)</div>
+                    <div class="text-[10px] text-gray-500 uppercase tracking-widest font-black">Present Perfect Practice</div>
+                </div>
+                <i class="fa-regular fa-heart text-wolfGreen ml-4 cursor-pointer hover:scale-125 transition-all"></i>
+            </div>
+
+            <div class="w-1/3 flex flex-col items-center">
+                <div class="flex items-center gap-10 text-gray-400 mb-2">
+                    <i class="fa-solid fa-backward-step hover:text-white cursor-pointer" onclick="prevStep()"></i>
+                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-black hover:scale-110 transition-all cursor-pointer shadow-lg" onclick="showStep(currentStep+1)">
+                        <i class="fa-solid fa-play ml-1"></i>
+                    </div>
+                    <i class="fa-solid fa-forward-step hover:text-white cursor-pointer" onclick="showStep(currentStep+1)"></i>
+                </div>
+                <div class="w-full flex items-center gap-4">
+                    <span class="text-[10px] font-mono text-gray-600">0:00</span>
+                    <div class="flex-1 h-1 bg-gray-800 rounded-full overflow-hidden">
+                        <div id="player-progress" class="h-full bg-wolfGreen w-[5%] transition-all"></div>
+                    </div>
+                    <span class="text-[10px] font-mono text-gray-600">3:07</span>
+                </div>
+            </div>
+
+            <div class="w-1/3 flex justify-end items-center gap-6 text-gray-400">
+                <i class="fa-solid fa-microphone-lines hover:text-wolfGreen cursor-pointer" onclick="showStep(4)"></i>
+                <i class="fa-solid fa-list-ul hover:text-wolfGreen cursor-pointer"></i>
+                <i class="fa-solid fa-volume-high"></i>
+                <div class="w-20 h-1 bg-gray-800 rounded-full relative overflow-hidden">
+                    <div class="h-full w-2/3 bg-wolfGreen rounded-full shadow-[0_0_10px_rgba(30,215,96,0.5)]"></div>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Data
+        const verbList = [
+            {v1: "BE", v3: "BEEN"}, {v1: "GO", v3: "GONE"}, {v1: "WRITE", v3: "WRITTEN"},
+            {v1: "TAKE", v3: "TAKEN"}, {v1: "SEE", v3: "SEEN"}, {v1: "FEEL", v3: "FELT"},
+            {v1: "KNOW", v3: "KNOWN"}, {v1: "BREAK", v3: "BROKEN"}, {v1: "CHOOSE", v3: "CHOSEN"}, {v1: "DO", v3: "DONE"}
+        ];
+
+        const sentenceList = [
+            { p: "I (become) so numb.", a: "i have become" },
+            { p: "I (not / feel) you there.", a: "i haven't felt" },
+            { p: "She (take) away my identity.", a: "has taken" },
+            { p: "(You / know) this pain before?", a: "have you known" },
+            { p: "We (break) the silence.", a: "have broken" }
+        ];
+
+        const drillPrompts = [
+            "HAVE YOU EVER felt lost?",
+            "HAVE YOU EVER disappointed someone?",
+            "HAVE YOU EVER changed for others?",
+            "HAVE YOU EVER felt smothered?",
+            "HAVE YOU EVER taken a risk?",
+            "HAVE YOU EVER broken a cycle?",
+            "HAVE YOU EVER given up on a dream?",
+            "HAVE YOU EVER realized the truth?",
+            "HAVE YOU EVER felt aware?",
+            "HAVE YOU EVER known your real self?"
+        ];
+
+        // State
+        let currentStep = 0;
+        let vIdx = 0;
+        let sIdx = 0;
+        let dIdx = 0;
+        let isTrans = false;
+
+        // Navigation
+        function showStep(step) {
+            if (step > 6) return;
+            currentStep = step;
+            
+            document.querySelectorAll('.section-view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(`view-${step}`);
+            if(target) target.classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            const nav = document.getElementById(`nav-${step < 5 ? step : 4}`);
+            if(nav) nav.classList.add('active');
+
+            const titles = ["Initializing", "Master Class", "Verb Vault", "Training Ground", "Drill Arena", "Studio Mode", "Success"];
+            document.getElementById('step-title').innerText = titles[step];
+            
+            // Progress Update
+            const perc = ((step + 1) / 7) * 100;
+            document.getElementById('global-progress').style.width = `${perc}%`;
+            document.getElementById('player-progress').style.width = `${perc}%`;
+        }
+
+        function prevStep() { if(currentStep > 0) showStep(currentStep - 1); }
+
+        function toggleTrans() {
+            isTrans = !isTrans;
+            document.getElementById('trans-indicator').innerText = isTrans ? "ON" : "OFF";
+            document.getElementById('trans-indicator').classList.toggle('text-wolfGreen');
+            document.querySelectorAll('.translation').forEach(t => t.classList.toggle('hidden'));
+        }
+
+        // Verbs
+        function initVerbs() {
+            const grid = document.getElementById('verb-grid');
+            grid.innerHTML = verbList.map(v => `
+                <div class="bg-white/5 border border-white/5 p-4 rounded-xl group hover:border-wolfGreen transition-all">
+                    <div class="text-[8px] text-gray-500 font-black uppercase mb-1">Infinitive</div>
+                    <div class="text-sm font-bold text-white mb-2">${v.v1}</div>
+                    <div class="h-[1px] w-4 bg-gray-800 mx-auto mb-2"></div>
+                    <div class="text-wolfGreen font-black text-xs opacity-0 group-hover:opacity-100 transition-all">${v.v3}</div>
+                </div>
+            `).join('');
+            document.getElementById('v-target').innerText = verbList[vIdx].v1;
+        }
+
+        function checkV() {
+            const val = document.getElementById('v-input').value.toUpperCase().trim();
+            const msg = document.getElementById('v-msg');
+            if(val === verbList[vIdx].v3) {
+                msg.innerHTML = '<span class="text-wolfGreen">✓ INTEGRATED</span>';
+                setTimeout(() => {
+                    vIdx = (vIdx + 1) % verbList.length;
+                    document.getElementById('v-target').innerText = verbList[vIdx].v1;
+                    document.getElementById('v-input').value = "";
+                    msg.innerText = "";
+                }, 800);
+            } else {
+                msg.innerHTML = '<span class="text-red-500 text-xs font-black tracking-widest uppercase">Sequence Error: Try again</span>';
+            }
+        }
+
+        // Sentences
+        function checkS() {
+            const val = document.getElementById('s-input').value.toLowerCase().trim();
+            const msg = document.getElementById('s-msg');
+            const target = sentenceList[sIdx].a;
+            if(val.includes(target)) {
+                msg.innerHTML = '<span class="text-wolfGreen text-xl font-black">✓ PATTERN SYNCED</span>';
+                setTimeout(() => {
+                    sIdx++;
+                    if(sIdx < sentenceList.length) {
+                        document.getElementById('s-prompt').innerText = `"${sentenceList[sIdx].p}"`;
+                        document.getElementById('s-input').value = "";
+                        msg.innerText = "";
+                    } else {
+                        showStep(4);
+                    }
+                }, 1000);
+            } else {
+                msg.innerHTML = `<span class="text-red-500 text-sm font-bold italic tracking-tighter">Sequence mismatch. Use: "${target}"</span>`;
+            }
+        }
+
+        // Drills
+        function nextDrill() {
+            dIdx++;
+            if(dIdx < drillPrompts.length) {
+                document.getElementById('drill-prompt').innerText = drillPrompts[dIdx];
+                document.getElementById('drill-counter-ui').innerText = `Challenge ${dIdx + 1}`;
+            } else {
+                showStep(5);
+            }
+        }
+
+        window.onload = () => {
+            initVerbs();
+            document.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') {
+                    if(currentStep === 2) checkV();
+                    if(currentStep === 3) checkS();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
